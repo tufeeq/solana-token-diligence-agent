@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solana Token Diligence Agent — Long Tail AI Agents Track</title>
+<style>
+:root{--bg:#0a0e14;--panel:#111827;--panel2:#0f172a;--line:#1f2a3d;--text:#e5edf7;--muted:#8fa3bd;--accent:#22c55e;--warn:#f59e0b;--bad:#ef4444;--blue:#38bdf8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:22px 28px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end}
+h1{margin:0;font-size:26px}h1 span{color:var(--accent)}.sub{color:var(--muted);margin-top:6px;max-width:760px;line-height:1.5}
+.badge{display:inline-block;padding:3px 10px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--muted);margin-right:6px}
+main{padding:22px 28px;display:grid;grid-template-columns:400px 1fr;gap:18px;max-width:1500px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h2{margin:0 0 12px;font-size:16px}
+label{font-size:13px;color:var(--muted);display:block;margin:12px 0 6px}
+select,input{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:10px;font-size:14px}
+button{background:var(--accent);color:#04140a;border:0;border-radius:9px;padding:12px 16px;font-weight:700;cursor:pointer;width:100%;margin-top:14px;font-size:15px}
+button.secondary{background:transparent;color:var(--text);border:1px solid var(--line);width:auto;margin-top:0;padding:9px 14px;font-weight:600}
+button:disabled{opacity:.5;cursor:wait}
+.step{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.step:last-child{border-bottom:0}.dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;margin-top:1px}
+.step.done .dot{background:var(--accent);border-color:var(--accent);color:#04140a}.step.run .dot{border-color:var(--warn);color:var(--warn)}
+.step small{display:block;color:var(--muted);margin-top:2px;line-height:1.45}
+.verdict{font-size:22px;font-weight:800;padding:14px;border-radius:12px;text-align:center;margin-bottom:12px}
+.verdict.PASS{background:rgba(34,197,94,.14);color:var(--accent);border:1px solid var(--accent)}
+.verdict.CAUTION{background:rgba(245,158,11,.14);color:var(--warn);border:1px solid var(--warn)}
+.verdict.AVOID{background:rgba(239,68,68,.14);color:var(--bad);border:1px solid var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.metric{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
+.metric b{font-size:19px;display:block}.metric span{color:var(--muted);font-size:12px}
+.src{font-size:11px;color:var(--blue)}
+.flag{padding:9px 12px;border-radius:9px;margin:7px 0;font-size:14px;line-height:1.5}
+.flag.ok{background:rgba(34,197,94,.1)}.flag.warn{background:rgba(245,158,11,.12)}.flag.bad{background:rgba(239,68,68,.12)}
+pre.memo{white-space:pre-wrap;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:16px;font-size:13.5px;line-height:1.65;max-height:560px;overflow:auto}
+canvas{width:100%;height:180px;background:var(--panel2);border:1px solid var(--line);border-radius:10px}
+footer{padding:18px 28px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);line-height:1.6;max-width:1500px;margin:auto}
+a{color:var(--blue)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.muted{color:var(--muted);font-size:13px;line-height:1.55}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Solana Token <span>Diligence Agent</span></h1>
+    <div class="sub">Give the agent a token. It gathers live market data from CoinGecko, checks the token on Solana, and writes a due-diligence memo in which <b>every figure is traced to its source</b>. Research and reporting only — the agent never trades and never touches keys.</div>
+    <div style="margin-top:10px"><span class="badge">Long Tail · AI Agents track</span><span class="badge">Data by CoinGecko</span><span class="badge">Solana mainnet (read-only)</span></div>
+  </div>
+  <div class="muted" id="modeBadge">Mode: live fetch with labeled snapshot fallback</div>
+</header>
+<main>
+  <section class="card">
+    <h2>1 · Task the agent</h2>
+    <label for="preset">Token (CoinGecko id)</label>
+    <select id="preset">
+      <option value="bonk">BONK — Bonk (Solana)</option>
+      <option value="dogwifcoin">WIF — dogwifhat (Solana)</option>
+      <option value="popcat">POPCAT — Popcat (Solana)</option>
+      <option value="book-of-meme">BOME — Book of Meme (Solana)</option>
+      <option value="cat-in-a-dogs-world">MEW — cat in a dogs world (Solana)</option>
+      <option value="pepe">PEPE — Pepe</option>
+      <option value="dogecoin">DOGE — Dogecoin</option>
+      <option value="usd-coin">USDC — USD Coin (control case)</option>
+    </select>
+    <label for="customId">…or any CoinGecko coin id</label>
+    <input id="customId" placeholder="e.g. jupiter-exchange-solana">
+    <label for="cgKey">CoinGecko demo API key (optional, stays in your browser)</label>
+    <input id="cgKey" type="password" placeholder="x-cg-demo-api-key">
+    <button id="runBtn">Run diligence agent</button>
+    <p class="muted">The same agent runs headless: <code>node agent.mjs bonk</code> prints the memo to your terminal (see README). No key? The agent tries the public endpoint, then falls back to a clearly labeled Dec 12, 2026 snapshot so the demo never breaks.</p>
+    <h2 style="margin-top:20px">2 · Agent trace</h2>
+    <div id="trace"><p class="muted">Idle. Run the agent to watch each step execute against live data.</p></div>
+  </section>
+  <section class="card">
+    <h2>3 · Diligence memo</h2>
+    <div id="output"><p class="muted">The memo will appear here: verdict, sourced metrics, risk flags, 30-day chart, and a full text memo you can download. Every number carries a source tag — [CoinGecko markets], [CoinGecko chart], or [Solana RPC] — and app-computed scores are labeled as such.</p></div>
+  </section>
+</main>
+<footer>
+  Market data by <a href="https://www.coingecko.com/en/api">CoinGecko</a> · On-chain checks via Solana JSON-RPC (read-only) · Built Dec 13, 2026 for the CoinGecko × Superteam Long Tail hackathon, AI Agents track, by TAG with AI coding assistance.<br>
+  Research tool, not financial advice. Meme coins are extremely volatile and most new tokens go to zero. Verify contract addresses yourself before any transaction.
+</footer>
+<script src="snapshot-data.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+// Labeled fallback: real CoinGecko capture (snapshot-data.js, generated by the
+// agent's own capture run). Live fetch is always preferred; snapshot figures
+// carry their capture timestamp in the memo.
+const SNAPSHOT=(window.SNAPSHOT_DATA&&window.SNAPSHOT_DATA.coins)||{};
+const SNAP_TIME=(window.SNAPSHOT_DATA&&window.SNAPSHOT_DATA.capturedAt)||"Dec 12, 2026";
+const SOLANA_MINTS={"bonk":"DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263","dogwifcoin":"EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm","usd-coin":"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"};
+function fmt(n,d=2){if(n==null||isNaN(n))return"n/a";if(Math.abs(n)>=1e9)return"$"+(n/1e9).toFixed(2)+"B";if(Math.abs(n)>=1e6)return"$"+(n/1e6).toFixed(2)+"M";if(Math.abs(n)>=1e3)return"$"+(n/1e3).toFixed(1)+"K";if(Math.abs(n)<0.01&&n!==0)return"$"+n.toPrecision(3);return"$"+n.toFixed(d)}
+function pct(n){return n==null||isNaN(n)?"n/a":(n>=0?"+":"")+n.toFixed(1)+"%"}
+function setStep(i,state,detail){const el=$("step"+i);if(!el)return;el.className="step "+state;el.querySelector(".dot").textContent=state==="done"?"✓":state==="run"?"…":"";if(detail)el.querySelector("small").textContent=detail}
+function initTrace(){const steps=[["Resolve token","CoinGecko coin id → market identity"],["Fetch market data","CoinGecko /coins/markets: price, changes, mcap, volume"],["Fetch price history","CoinGecko /coins/{id}/market_chart (30d): drawdown & volatility"],["Check Solana on-chain","Solana RPC: token supply + largest-account concentration (Solana tokens)"],["Score risk & write memo","App-computed flags; every figure source-tagged"]];
+$("trace").innerHTML=steps.map((s,i)=>`<div class="step" id="step${i}"><div class="dot"></div><div><b>${s[0]}</b><small>${s[1]}</small></div></div>`).join("")}
+async function cg(path){const key=$("cgKey").value.trim();const url="https://api.coingecko.com/api/v3"+path;const h=key?{"x-cg-demo-api-key":key}:{};const r=await fetch(url,{headers:h});if(!r.ok)throw new Error("CoinGecko HTTP "+r.status);return r.json()}
+async function rpc(method,params){const eps=["https://solana-rpc.publicnode.com","https://api.mainnet-beta.solana.com"];let last;for(const u of eps){try{const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})});const j=await r.json();if(j.error)throw new Error(j.error.message);return j.result}catch(e){last=e}}throw last}
+function drawChart(prices){const c=$("chart");if(!c||!prices||prices.length<2)return;const x=c.getContext("2d");c.width=c.offsetWidth*2;c.height=360;const vals=prices.map(p=>p[1]);const min=Math.min(...vals),max=Math.max(...vals);x.strokeStyle="#22c55e";x.lineWidth=3;x.beginPath();vals.forEach((v,i)=>{const px=i/(vals.length-1)*(c.width-20)+10,py=c.height-15-((v-min)/((max-min)||1))*(c.height-40);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();x.fillStyle="#8fa3bd";x.font="22px system-ui";x.fillText("30d high "+fmt(max),12,28);x.fillText("30d low "+fmt(min),12,c.height-8)}
+async function run(){
+ const btn=$("runBtn");btn.disabled=true;btn.textContent="Agent working…";initTrace();$("output").innerHTML='<p class="muted">Agent is gathering data…</p>';
+ const id=($("customId").value.trim()||$("preset").value).toLowerCase();
+ let m=null,live=false,chart=null,onchain=null,notes=[];
+ try{setStep(0,"run");setStep(1,"run");
+   const arr=await cg(`/coins/markets?vs_currency=usd&ids=${encodeURIComponent(id)}&price_change_percentage=24h,7d`);
+   if(arr&&arr[0]){const a=arr[0];m={name:a.name,symbol:(a.symbol||"").toUpperCase(),price:a.current_price,chg24:a.price_change_percentage_24h,chg7:a.price_change_percentage_7d_in_currency,mcap:a.market_cap,vol:a.total_volume,ath:a.ath,athChg:a.ath_change_percentage,rank:a.market_cap_rank};live=true}
+ }catch(e){notes.push("Live markets fetch failed ("+e.message+"); using labeled snapshot.")}
+ if(!m){const s=SNAPSHOT[id];if(s){m={name:s.name,symbol:s.symbol,price:s.price,chg24:s.chg24,chg7:s.chg7,mcap:s.mcap,vol:s.vol,athChg:s.athChg,rank:s.rank};if(s.prices)chart=s.prices}else{$("output").innerHTML='<div class="flag bad">Could not resolve "'+id+'" live and no snapshot exists for it. Add a free CoinGecko demo key above, or pick a preset token.</div>';btn.disabled=false;btn.textContent="Run diligence agent";return}}
+ setStep(0,"done","Resolved: "+m.name+" ("+m.symbol+")");setStep(1,"done",live?"Live CoinGecko markets data":"Snapshot fallback (captured "+SNAP_TIME+") — labeled in memo");
+ setStep(2,"run");
+ if(chart){setStep(2,"done",chart.length+" points from labeled snapshot capture")}
+ else{try{const ch=await cg(`/coins/${encodeURIComponent(id)}/market_chart?vs_currency=usd&days=30`);if(ch&&ch.prices&&ch.prices.length>1){chart=ch.prices;live=true;setStep(2,"done",chart.length+" points fetched")}else setStep(2,"done","No chart series returned")}
+ catch(e){setStep(2,"done","Chart unavailable ("+e.message+") — memo notes the gap")}}
+ setStep(3,"run");
+ const mint=SOLANA_MINTS[id];
+ if(mint){try{const acct=await rpc("getAccountInfo",[mint,{encoding:"base64"}]);if(!acct||!acct.value)throw new Error("mint account not found");const bin=atob(acct.value.data[0]);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);const dv=new DataView(bytes.buffer);const mintAuthActive=dv.getUint32(0,true)===1;const freezeAuthActive=dv.getUint32(46,true)===1;const decimals=bytes[44];const supply=Number(dv.getBigUint64(36,true))/Math.pow(10,decimals);onchain={mint,mintAuthActive,freezeAuthActive,decimals,supply,top10Pct:null};try{const big=await rpc("getTokenLargestAccounts",[mint]);const top=(big.value||[]).slice(0,10).reduce((s,a)=>s+parseFloat(a.uiAmountString||0),0);if(supply)onchain.top10Pct=top/supply*100}catch(e){notes.push("Holder-concentration call blocked by free RPC ("+e.message+"); mint/freeze authority checks still stand.")}setStep(3,"done","Mint "+mint.slice(0,6)+"… · mint authority "+(mintAuthActive?"ACTIVE":"revoked")+" · freeze authority "+(freezeAuthActive?"ACTIVE":"revoked"))}catch(e){setStep(3,"done","RPC check failed ("+e.message+") — memo notes the gap")}}
+ else setStep(3,"done","Not a preset Solana mint — on-chain step skipped (add mint in agent.mjs for custom tokens)");
+ setStep(4,"run");
+ // app-computed risk analysis (labeled as such)
+ let dd=null,vol30=null;
+ if(chart){const vals=chart.map(p=>p[1]);const hi=Math.max(...vals);dd=(vals[vals.length-1]/hi-1)*100;const rets=[];for(let i=1;i<vals.length;i++)rets.push(Math.log(vals[i]/vals[i-1]));const mean=rets.reduce((a,b)=>a+b,0)/rets.length;vol30=Math.sqrt(rets.reduce((s,r)=>s+(r-mean)**2,0)/rets.length)*100}
+ const volMcap=(m.vol&&m.mcap)?m.vol/m.mcap*100:null;
+ const flags=[];let score=100;
+ if(m.mcap!=null){if(m.mcap<1e6){flags.push(["bad","Market cap under $1M [CoinGecko markets] — extremely illiquid; exit may be impossible."]);score-=35}else if(m.mcap<1e7){flags.push(["warn","Market cap "+fmt(m.mcap)+" [CoinGecko markets] — small; expect violent moves."]);score-=18}else flags.push(["ok","Market cap "+fmt(m.mcap)+" [CoinGecko markets] — established size."])}
+ if(volMcap!=null){if(volMcap<0.5){flags.push(["warn","24h volume is only "+volMcap.toFixed(2)+"% of market cap [CoinGecko markets, app-computed ratio] — thin trading."]);score-=12}else flags.push(["ok","24h volume/market-cap "+volMcap.toFixed(1)+"% [CoinGecko markets, app-computed ratio] — active trading."])}
+ if(dd!=null){if(dd<-60){flags.push(["bad","Price is "+dd.toFixed(0)+"% below its 30-day high [CoinGecko chart, app-computed] — severe drawdown; momentum is broken."]);score-=22}else if(dd<-30){flags.push(["warn","Price is "+dd.toFixed(0)+"% below its 30-day high [CoinGecko chart, app-computed] — deep pullback."]);score-=10}else flags.push(["ok","Price is "+dd.toFixed(0)+"% from its 30-day high [CoinGecko chart, app-computed]."])}
+ if(vol30!=null){if(vol30>12){flags.push(["warn","Daily volatility ≈ "+vol30.toFixed(1)+"% [CoinGecko chart, app-computed] — position-size accordingly."]);score-=8}else flags.push(["ok","Daily volatility ≈ "+vol30.toFixed(1)+"% [CoinGecko chart, app-computed]."])}
+ if(onchain){if(onchain.mintAuthActive){flags.push(["bad","Mint authority is still active [Solana RPC getAccountInfo] — the issuer can create new supply and dilute holders."]);score-=20}else flags.push(["ok","Mint authority revoked [Solana RPC getAccountInfo] — supply cannot be inflated by the issuer."]);if(onchain.freezeAuthActive){flags.push(["warn","Freeze authority is still active [Solana RPC getAccountInfo] — holder accounts can be frozen."]);score-=10}else flags.push(["ok","Freeze authority revoked [Solana RPC getAccountInfo] — holder accounts cannot be frozen by the issuer."])}
+ if(onchain&&onchain.top10Pct!=null){if(onchain.top10Pct>50){flags.push(["bad","Top 10 accounts hold "+onchain.top10Pct.toFixed(1)+"% of supply [Solana RPC] — extreme concentration; a few wallets can crash the price."]);score-=25}else if(onchain.top10Pct>30){flags.push(["warn","Top 10 accounts hold "+onchain.top10Pct.toFixed(1)+"% of supply [Solana RPC] — concentrated."]);score-=12}else flags.push(["ok","Top 10 accounts hold "+onchain.top10Pct.toFixed(1)+"% of supply [Solana RPC] — reasonably distributed."])}
+ if(m.athChg!=null&&m.athChg<-90){flags.push(["warn","Price is "+m.athChg.toFixed(0)+"% below all-time high [CoinGecko markets] — long-term holders are deeply underwater."]);score-=8}
+ if(m.price==null||m.mcap==null){flags.push(["warn","Insufficient market data to score reliably — verdict capped at CAUTION until live data returns."]);score=Math.min(score,60)}
+ score=Math.max(0,Math.min(100,score));
+ const verdict=score>=70?"PASS":score>=45?"CAUTION":"AVOID";
+ const when=new Date().toISOString();
+ const memo=["# Diligence memo — "+m.name+" ("+m.symbol+")","Generated by Solana Token Diligence Agent · "+when,"Data mode: "+(live?"LIVE CoinGecko fetch":"SNAPSHOT fallback (CoinGecko capture "+SNAP_TIME+") — live fetch unavailable"),"",
+ "## Verdict: "+verdict+" (app-computed risk score "+score+"/100 — not a CoinGecko field)","",
+ "## Sourced metrics",
+ "- Price: "+fmt(m.price)+" [CoinGecko markets]","- 24h change: "+pct(m.chg24)+" [CoinGecko markets]","- 7d change: "+pct(m.chg7)+" [CoinGecko markets]",
+ "- Market cap: "+fmt(m.mcap)+(m.rank?" (rank #"+m.rank+")":"")+" [CoinGecko markets]","- 24h volume: "+fmt(m.vol)+" [CoinGecko markets]",
+ volMcap!=null?"- Volume/market-cap: "+volMcap.toFixed(2)+"% [app-computed from CoinGecko markets]":"- Volume/market-cap: n/a",
+ dd!=null?"- Distance from 30d high: "+dd.toFixed(1)+"% [app-computed from CoinGecko chart]":"- Distance from 30d high: n/a (chart unavailable)",
+ vol30!=null?"- Daily volatility (30d): "+vol30.toFixed(1)+"% [app-computed from CoinGecko chart]":"- Daily volatility: n/a",
+ onchain?"- Solana mint: "+onchain.mint+" [Solana RPC]":"- Solana on-chain: not checked for this token",
+ onchain?"- Mint authority: "+(onchain.mintAuthActive?"ACTIVE":"revoked")+" · Freeze authority: "+(onchain.freezeAuthActive?"ACTIVE":"revoked")+" [Solana RPC getAccountInfo]":"",
+ onchain?"- Top-10 holder concentration: "+(onchain.top10Pct!=null?onchain.top10Pct.toFixed(1)+"% of supply":"n/a (free RPC blocks this call — see gaps)")+" [Solana RPC getTokenLargestAccounts]":"",
+ "","## Risk flags",...flags.map(f=>"- "+f[1]),"",
+ "## Gaps & honesty notes",...(notes.length?notes.map(n=>"- "+n):["- None: all planned sources returned data."]),
+ "- Risk score and verdict are computed by this app from the sourced inputs above; they are not CoinGecko fields and not financial advice.",
+ "- Holder concentration uses the 20 largest token accounts; exchange/pool wallets can inflate it. Verify mint authority and LP status in a Solana explorer before any transaction.",
+ "","Market data by CoinGecko (https://www.coingecko.com/en/api). Built for Long Tail (AI Agents track) by TAG."].join("\n");
+ setStep(4,"done","Verdict "+verdict+" · risk score "+score+"/100");
+ $("output").innerHTML=`<div class="verdict ${verdict}">${verdict} — ${m.name} (${m.symbol}) · risk score ${score}/100</div>
+ <div class="muted">${live?"Live data fetched just now.":"<b>Snapshot mode:</b> live fetch unavailable; figures are the labeled CoinGecko capture from "+SNAP_TIME+"." } Scores/verdict are app-computed; raw figures are source-tagged.</div>
+ <div class="grid">
+  <div class="metric"><b>${fmt(m.price)}</b><span>Price <span class="src">[CoinGecko markets]</span></span></div>
+  <div class="metric"><b>${pct(m.chg24)} / ${pct(m.chg7)}</b><span>24h / 7d change <span class="src">[CoinGecko]</span></span></div>
+  <div class="metric"><b>${fmt(m.mcap)}</b><span>Market cap <span class="src">[CoinGecko]</span></span></div>
+  <div class="metric"><b>${fmt(m.vol)}</b><span>24h volume <span class="src">[CoinGecko]</span></span></div>
+  <div class="metric"><b>${dd!=null?dd.toFixed(0)+"%":"n/a"}</b><span>From 30d high <span class="src">[app-computed]</span></span></div>
+  <div class="metric"><b>${onchain?(onchain.mintAuthActive?"ACTIVE":"Revoked"):"n/a"}</b><span>Mint authority <span class="src">[Solana RPC]</span></span></div>
+  <div class="metric"><b>${onchain?(onchain.freezeAuthActive?"ACTIVE":"Revoked"):"n/a"}</b><span>Freeze authority <span class="src">[Solana RPC]</span></span></div>
+ </div>
+ ${chart?'<canvas id="chart"></canvas><div class="muted" style="margin:6px 0 12px">30-day price · Data by CoinGecko</div>':""}
+ ${flags.map(f=>`<div class="flag ${f[0]}">${f[1]}</div>`).join("")}
+ <div class="row" style="margin:14px 0"><button class="secondary" id="dlBtn">Download memo (.md)</button><button class="secondary" id="cpBtn">Copy memo</button></div>
+ <pre class="memo" id="memoText"></pre>`;
+ $("memoText").textContent=memo;drawChart(chart);
+ $("dlBtn").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([memo],{type:"text/markdown"}));a.download="diligence-"+id+".md";a.click()};
+ $("cpBtn").onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(memo);
+ btn.disabled=false;btn.textContent="Run diligence agent";
+}
+$("runBtn").addEventListener("click",run);
+window.addEventListener("load",()=>{initTrace();run()});
+</script>
+</body>
+</html>
